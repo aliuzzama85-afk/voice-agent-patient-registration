@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Patient Registry</title>
+<style>
+  :root {
+    --bg: #f6f7f5;
+    --panel: #ffffff;
+    --ink: #1c2b2a;
+    --ink-soft: #5b6b69;
+    --border: #dde4e1;
+    --accent: #2f6f62;
+    --accent-soft: #e6efec;
+    --danger: #b3543f;
+    --danger-soft: #f6e9e5;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  header {
+    padding: 28px 32px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .brand { display: flex; align-items: baseline; gap: 10px; }
+  .brand-mark {
+    width: 10px; height: 10px; border-radius: 3px;
+    background: var(--accent); display: inline-block; transform: translateY(-1px);
+  }
+  h1 { font-size: 19px; font-weight: 650; margin: 0; letter-spacing: -0.01em; }
+  .sub { color: var(--ink-soft); font-size: 13px; }
+  .stats { display: flex; gap: 22px; font-size: 13px; color: var(--ink-soft); }
+  .stats b { color: var(--ink); font-size: 15px; font-weight: 650; display: block; }
+
+  main { padding: 24px 32px 60px; max-width: 1100px; margin: 0 auto; }
+
+  .toolbar {
+    display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; align-items: center;
+  }
+  .toolbar input {
+    flex: 1; min-width: 200px;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 14px;
+    background: var(--panel);
+    color: var(--ink);
+  }
+  .toolbar input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button {
+    padding: 9px 14px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--ink);
+    font-size: 13px;
+    cursor: pointer;
+    font-weight: 550;
+  }
+  button:hover { background: var(--accent-soft); border-color: var(--accent); }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button.primary { background: var(--accent); color: white; border-color: var(--accent); }
+  button.primary:hover { opacity: 0.9; background: var(--accent); }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th {
+    text-align: left;
+    padding: 10px 14px;
+    color: var(--ink-soft);
+    font-weight: 600;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--border);
+    background: #fbfbfa;
+  }
+  td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr.row:hover { background: #fafbfa; cursor: pointer; }
+  .name { font-weight: 600; }
+  .muted { color: var(--ink-soft); }
+  .pill {
+    display: inline-block; padding: 2px 8px; border-radius: 100px;
+    font-size: 11.5px; font-weight: 600; background: var(--accent-soft); color: var(--accent);
+  }
+  .empty { padding: 60px 20px; text-align: center; color: var(--ink-soft); }
+  .empty-mark { font-size: 28px; margin-bottom: 8px; }
+
+  .detail-row td { background: #fbfcfb; padding: 0; }
+  .detail-inner { padding: 16px 18px 20px 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 22px; }
+  .field { font-size: 12.5px; }
+  .field label { display: block; color: var(--ink-soft); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 2px; }
+  .field .val { color: var(--ink); }
+  .detail-actions { grid-column: 1 / -1; display: flex; gap: 8px; margin-top: 4px; }
+  button.danger { color: var(--danger); }
+  button.danger:hover { background: var(--danger-soft); border-color: var(--danger); }
+
+  .toast {
+    position: fixed; bottom: 20px; right: 20px;
+    background: var(--ink); color: white; padding: 10px 16px;
+    border-radius: var(--radius); font-size: 13px; opacity: 0; transform: translateY(6px);
+    transition: opacity 0.2s, transform 0.2s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  footer { text-align: center; color: var(--ink-soft); font-size: 12px; padding: 20px; }
+  code { background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="brand-mark"></span>
+    <div>
+      <h1>Patient Registry</h1>
+      <div class="sub">Records collected by the voice intake agent &amp; the API</div>
+    </div>
+  </div>
+  <div class="stats">
+    <div><b id="statTotal">—</b>patients</div>
+    <div><b id="statToday">—</b>added today</div>
+  </div>
+</header>
+
+<main>
+  <div class="toolbar">
+    <input id="search" type="text" placeholder="Search by last name, phone, or date of birth (YYYY-MM-DD)…" />
+    <button id="refreshBtn">Refresh</button>
+  </div>
+
+  <div class="card">
+    <table id="table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Date of birth</th>
+          <th>Sex</th>
+          <th>Phone</th>
+          <th>City / State</th>
+          <th>Registered</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div id="emptyState" class="empty" style="display:none;">
+      <div class="empty-mark">—</div>
+      No patients match this search.
+    </div>
+  </div>
+
+  <footer>Source: <code>GET /patients</code> · this page is a thin read/write client over the same REST API</footer>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const tbody = document.getElementById('tbody');
+const emptyState = document.getElementById('emptyState');
+const searchInput = document.getElementById('search');
+const toast = document.getElementById('toast');
+const statTotal = document.getElementById('statTotal');
+const statToday = document.getElementById('statToday');
+
+let patients = [];
+let expandedId = null;
+
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2200);
+}
+
+function fmtDate(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+function fmtPhone(p) {
+  if (!p || p.length !== 10) return p || '—';
+  return `(${p.slice(0,3)}) ${p.slice(3,6)}-${p.slice(6)}`;
+}
+
+async function loadPatients() {
+  try {
+    const res = await fetch('/patients');
+    const json = await res.json();
+    if (json.error) throw new Error(json.error);
+    patients = json.data || [];
+    render();
+  } catch (e) {
+    tbody.innerHTML = '';
+    emptyState.style.display = 'block';
+    emptyState.textContent = 'Could not load patients: ' + e.message;
+  }
+}
+
+function render() {
+  const q = searchInput.value.trim().toLowerCase();
+  const filtered = !q ? patients : patients.filter(p =>
+    (p.last_name || '').toLowerCase().includes(q) ||
+    (p.first_name || '').toLowerCase().includes(q) ||
+    (p.phone_number || '').includes(q.replace(/\D/g,'')) ||
+    (p.date_of_birth || '').includes(q)
+  );
+
+  statTotal.textContent = patients.length;
+  const todayStr = new Date().toISOString().slice(0,10);
+  statToday.textContent = patients.filter(p => (p.created_at || '').slice(0,10) === todayStr).length;
+
+  tbody.innerHTML = '';
+  emptyState.style.display = filtered.length ? 'none' : 'block';
+
+  for (const p of filtered) {
+    const tr = document.createElement('tr');
+    tr.className = 'row';
+    tr.innerHTML = `
+      <td class="name">${escapeHtml(p.first_name)} ${escapeHtml(p.last_name)}</td>
+      <td>${escapeHtml(p.date_of_birth || '—')}</td>
+      <td><span class="pill">${escapeHtml(p.sex || '—')}</span></td>
+      <td>${fmtPhone(p.phone_number)}</td>
+      <td class="muted">${escapeHtml(p.city || '—')}, ${escapeHtml(p.state || '—')}</td>
+      <td class="muted">${fmtDate(p.created_at)}</td>
+    `;
+    tr.addEventListener('click', () => toggleDetail(p.patient_id));
+    tbody.appendChild(tr);
+
+    if (expandedId === p.patient_id) {
+      const dtr = document.createElement('tr');
+      dtr.className = 'detail-row';
+      const td = document.createElement('td');
+      td.colSpan = 6;
+      td.appendChild(renderDetail(p));
+      dtr.appendChild(td);
+      tbody.appendChild(dtr);
+    }
+  }
+}
+
+function renderDetail(p) {
+  const wrap = document.createElement('div');
+  wrap.className = 'detail-inner';
+  const fields = [
+    ['Patient ID', p.patient_id],
+    ['Email', p.email || '—'],
+    ['Address', [p.address_line_1, p.address_line_2].filter(Boolean).join(', ') || '—'],
+    ['Zip', p.zip_code || '—'],
+    ['Insurance provider', p.insurance_provider || '—'],
+    ['Insurance member ID', p.insurance_member_id || '—'],
+    ['Preferred language', p.preferred_language || '—'],
+    ['Emergency contact', p.emergency_contact_name || '—'],
+    ['Emergency phone', fmtPhone(p.emergency_contact_phone) || '—'],
+    ['Last updated', fmtDate(p.updated_at)],
+  ];
+  wrap.innerHTML = fields.map(([label, val]) => `
+    <div class="field"><label>${label}</label><div class="val">${escapeHtml(String(val))}</div></div>
+  `).join('');
+
+  const actions = document.createElement('div');
+  actions.className = 'detail-actions';
+  const delBtn = document.createElement('button');
+  delBtn.className = 'danger';
+  delBtn.textContent = 'Remove record';
+  delBtn.addEventListener('click', (e) => { e.stopPropagation(); deletePatient(p.patient_id, `${p.first_name} ${p.last_name}`); });
+  actions.appendChild(delBtn);
+  wrap.appendChild(actions);
+
+  return wrap;
+}
+
+function toggleDetail(id) {
+  expandedId = expandedId === id ? null : id;
+  render();
+}
+
+async function deletePatient(id, name) {
+  if (!confirm(`Remove ${name}'s record? This can't be undone from this dashboard.`)) return;
+  try {
+    const res = await fetch(`/patients/${id}`, { method: 'DELETE' });
+    const json = await res.json();
+    if (json.error) throw new Error(json.error);
+    showToast(`Removed ${name}`);
+    expandedId = null;
+    await loadPatients();
+  } catch (e) {
+    showToast('Failed to remove: ' + e.message);
+  }
+}
+
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+document.getElementById('refreshBtn').addEventListener('click', loadPatients);
+searchInput.addEventListener('input', render);
+
+loadPatients();
+setInterval(loadPatients, 15000); // light auto-refresh so new calls show up without a manual reload
+</script>
+</body>
+</html>
