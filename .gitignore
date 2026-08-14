@@ -1,0 +1,7 @@
+node_modules/
+.env
+patients.db
+patients.db-wal
+patients.db-shm
+server.log
+*.log
