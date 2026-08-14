@@ -3,8 +3,8 @@
 A phone-based AI intake agent that conversationally registers patients, persists them to a
 database, and exposes the data via a REST API.
 
-**Phone number:** _(fill in after Vapi setup)_
-**API base URL:** _(fill in after deploy)_
+**Phone number:** +1 (959) 998 7427
+**API base URL:** https://web-production-6f0a.up.railway.app
 
 ## Architecture
 
