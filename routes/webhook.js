@@ -18,6 +18,9 @@ function toolResult(toolCallId, result) {
 router.post('/', checkSecret, (req, res) => {
   try {
     const message = req.body?.message;
+    // TEMP DIAGNOSTIC: always log the raw payload shape so we can see exactly what Vapi sends.
+    console.log(`[${new Date().toISOString()}] RAW WEBHOOK PAYLOAD:`, JSON.stringify(req.body));
+
     if (!message || message.type !== 'tool-calls') {
       return res.status(200).json({ results: [] });
     }
